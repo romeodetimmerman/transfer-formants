@@ -1,0 +1,36 @@
+# paths are relative to the project root
+data:
+  vtr_root: data/VTR      # VTR formant annotations (.fb) + phone labels (.phn)
+  timit_root: data/TIMIT  # TIMIT audio (.WAV)
+
+splits:
+  dir: splits             # train.txt / val.txt / test.txt, kept in git
+  # validation speakers taken out of the VTR training set (2 utterances each);
+  # 8 f / 16 m mirrors the 1:2 sex ratio of the VTR test set
+  val_female: 8
+  val_male: 16
+
+model:
+  hubert: facebook/hubert-base-ls960
+
+features:
+  dir: data/features      # cached hidden states, float16 (~1.9 GB for all splits)
+
+train:                    # heads on frozen HuBERT features
+  head: mlp               # mlp | cnn
+  layer: 0                # HuBERT hidden state 0-12, or "all"
+  hidden_dim: 256
+  dropout: 0.1
+  cnn_layers: 4           # dilated conv blocks, cnn head only
+  kernel_size: 3
+  batch_size: 16          # utterances per batch
+  lr: 1.0e-3
+  weight_decay: 0.01
+  max_epochs: 100
+  patience: 10            # early stopping on val MAE
+  loss_frames: speech     # speech: six phone classes only | all: also silence/closures
+
+runs_dir: runs            # predictions + metrics per model and split (git-ignored)
+references: references/vtr_tracking_mae.csv  # published results to compare against
+seed: 0
+device: auto              # auto picks cuda, then mps, then cpu

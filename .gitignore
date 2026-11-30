@@ -1,0 +1,19 @@
+# python
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# corpora, caches and experiment outputs
+/data/
+/runs/
+
+# notebooks
+.ipynb_checkpoints/
+
+# os / editor
+.DS_Store
