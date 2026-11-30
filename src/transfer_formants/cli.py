@@ -143,6 +143,61 @@ def _cmd_evaluate(args, config):
     return 0
 
 
+def _cmd_summarize(args, config):
+    """
+    seed mean ± sd and speaker-bootstrap intervals per configuration, plus paired differences; writes <runs_dir>/summary_<split>.csv
+    """
+    import csv
+
+    from .data.splits import read_split
+    from .evaluation.bootstrap import (
+        find_runs,
+        format_difference,
+        format_summary,
+        paired_difference,
+        reference,
+        resample_weights,
+        speaker_sums,
+        summarize_seeds,
+        summary_rows,
+    )
+    from .evaluation.predictions import load_predictions
+
+    if args.split == "test":
+        print("note: test is for the final evaluation only\n")
+    names = list(dict.fromkeys(args.names + [n for pair in (args.diff or []) for n in pair]))
+    ref = reference(read_split(config.splits.dir, args.split), config)
+    weights = resample_weights(len(ref.speakers), args.resamples)
+
+    summaries = {}
+    for name in names:
+        runs = find_runs(config.runs_dir, name, args.split)
+        sums = [
+            speaker_sums(load_predictions(r / f"predictions_{args.split}.npz"), ref) for r in runs
+        ]
+        summaries[name] = summarize_seeds(sums, weights)
+
+    title = (
+        f"{args.split}: overall MAE (Hz), mean ±sd over seeds "
+        f"[95% speaker bootstrap, {len(ref.speakers)} speakers, {args.resamples} resamples]"
+    )
+    print(format_summary(summaries, title))
+
+    differences = {}
+    for a, b in args.diff or []:
+        differences[(a, b)] = paired_difference(summaries[a], summaries[b])
+        print(format_difference(a, b, differences[(a, b)]))
+
+    out = config.runs_dir / f"summary_{args.split}.csv"
+    rows = summary_rows(summaries, differences)
+    with open(out, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"\nwrote {out} (per class and formant)")
+    return 0
+
+
 def _print_metrics(run_dir, split, format_table, refs, compare):
     import json
     from pathlib import Path
