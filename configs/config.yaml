@@ -9,6 +9,7 @@ splits:
   # 8 f / 16 m mirrors the 1:2 sex ratio of the VTR test set
   val_female: 8
   val_male: 16
+  seed: 0                 # which speakers go to val (fixed; not the training seed)
 
 model:
   hubert: facebook/hubert-base-ls960
@@ -41,7 +42,11 @@ finetune:                 # LoRA on HuBERT; head and layer mixing as in train
   max_epochs: 30
   patience: 5             # early stopping on val MAE
 
+probe:                    # linear probe of frozen layers
+  folds: 5                # speaker folds for choosing the ridge penalty
+  seed: 0                 # assignment of speakers to folds
+
 runs_dir: runs            # predictions + metrics per model and split (git-ignored)
 references: references/vtr_tracking_mae.csv  # published results to compare against
-seed: 0
+seed: 0                   # training randomness only (init, batch order, dropout); --seed overrides
 device: auto              # auto picks cuda, then mps, then cpu

@@ -75,7 +75,7 @@ def probe_layer(train_x, train_y, groups, n_folds, alphas=ALPHAS):
     return w, b, best, cv
 
 
-def run_probe(config, split="val", n_folds=5):
+def run_probe(config, split="val"):
     """
     probe every hidden state; writes <runs_dir>/probe/{summary_<split>.csv, layer_XX/...} and returns the summary rows
     """
@@ -86,7 +86,8 @@ def run_probe(config, split="val", n_folds=5):
 
     train_set = load_utterances(train_ids, config, layers, "speech")
     eval_set = load_utterances(eval_ids, config, layers, "speech")
-    folds = _speaker_folds(train_set, n_folds, config.seed)
+    n_folds = config.probe.folds
+    folds = _speaker_folds(train_set, n_folds, config.probe.seed)
     groups = np.concatenate(
         [np.full(int(u.speech.sum()), folds[i]) for i, u in enumerate(train_set)]
     )

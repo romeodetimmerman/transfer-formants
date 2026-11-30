@@ -82,15 +82,17 @@ def _val_mae(model, utterances, device, batch_size):
     return err / n
 
 
-def train(config, head=None, layer=None, name=None, force=False):
+def train(config, head=None, layer=None, name=None, force=False, seed=None):
     """
-    train one head; returns the run directory
+    train one head; returns the run directory <runs_dir>/<name>-s<seed>
     """
+    if seed is not None:
+        config = replace(config, seed=seed)
     if layer is not None and layer != "all":
         layer = int(layer)
     overrides = {k: v for k, v in (("head", head), ("layer", layer)) if v is not None}
     tc = replace(config.train, **overrides)
-    run_dir = config.runs_dir / (name or default_run_name(tc))
+    run_dir = config.runs_dir / f"{name or default_run_name(tc)}-s{config.seed}"
     if (run_dir / "model.pt").exists() and not force:
         raise FileExistsError(f"{run_dir} already has a trained model; pass --force or --name")
     run_dir.mkdir(parents=True, exist_ok=True)

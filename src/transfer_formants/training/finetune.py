@@ -144,16 +144,18 @@ def _val_mae(predictions, utterances):
     return err / n
 
 
-def finetune(config, head=None, name=None, force=False):
+def finetune(config, head=None, name=None, force=False, seed=None):
     """
     fine-tune hubert with lora and a learned layer mix
-    returns the run directory
+    returns the run directory <runs_dir>/<name>-s<seed>
     """
     from transformers import AutoFeatureExtractor
 
+    if seed is not None:
+        config = replace(config, seed=seed)
     tc = replace(config.train, layer="all", **({"head": head} if head else {}))
     fc = config.finetune
-    run_dir = config.runs_dir / (name or f"lora-{tc.head}")
+    run_dir = config.runs_dir / f"{name or f'lora-{tc.head}'}-s{config.seed}"
     if (run_dir / "model.pt").exists() and not force:
         raise FileExistsError(f"{run_dir} already has a trained model; pass --force or --name")
     run_dir.mkdir(parents=True, exist_ok=True)

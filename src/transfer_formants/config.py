@@ -19,6 +19,13 @@ class SplitsConfig:
     dir: Path
     val_female: int  # validation speakers drawn from the vtr training set, per sex
     val_male: int
+    seed: int = 0  # which speakers go to val; fixed, independent of the training seed
+
+
+@dataclass(frozen=True)
+class ProbeConfig:
+    folds: int = 5  # speaker folds for choosing the ridge penalty
+    seed: int = 0  # assignment of speakers to folds
 
 
 @dataclass(frozen=True)
@@ -73,9 +80,10 @@ class Config:
     features: FeaturesConfig
     train: TrainConfig
     finetune: FinetuneConfig
+    probe: ProbeConfig
     runs_dir: Path = Path("runs")  # predictions and metrics, one folder per model
     references: Path = Path("references/vtr_tracking_mae.csv")  # published results
-    seed: int = 0
+    seed: int = 0  # training randomness: initialisation, batch order, dropout
     device: str = "auto"  # auto | cpu | cuda | mps
 
 
@@ -125,5 +133,6 @@ def load_config(path, root=None):
         "features": features,
         "train": _build(TrainConfig, raw.pop("train", {}), "train"),
         "finetune": _build(FinetuneConfig, raw.pop("finetune", {}), "finetune"),
+        "probe": _build(ProbeConfig, raw.pop("probe", {}), "probe"),
     }
     return _build(Config, {**sections, **raw}, "top level")

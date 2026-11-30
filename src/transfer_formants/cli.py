@@ -38,7 +38,7 @@ def _cmd_splits(args, config):
         config.data.vtr_root,
         n_val_female=config.splits.val_female,
         n_val_male=config.splits.val_male,
-        seed=config.seed,
+        seed=config.splits.seed,
     )
     check_splits(splits, config.data.vtr_root, config.data.timit_root)
     print("\n".join(describe_splits(splits)))
@@ -87,7 +87,10 @@ def _cmd_train(args, config):
     from .training.trainer import train
 
     try:
-        run_dir = train(config, head=args.head, layer=args.layer, name=args.name, force=args.force)
+        run_dir = train(
+            config, head=args.head, layer=args.layer, name=args.name, force=args.force,
+            seed=args.seed,
+        )  # fmt: skip
     except FileExistsError as e:
         print(f"error: {e}")
         return 1
@@ -103,7 +106,7 @@ def _cmd_finetune(args, config):
     from .training.finetune import finetune
 
     try:
-        run_dir = finetune(config, head=args.head, name=args.name, force=args.force)
+        run_dir = finetune(config, head=args.head, name=args.name, force=args.force, seed=args.seed)
     except FileExistsError as e:
         print(f"error: {e}")
         return 1
@@ -157,7 +160,7 @@ def _cmd_probe(args, config):
 
     if args.split == "test":
         print("note: test is for the final evaluation only\n")
-    rows = run_probe(config, split=args.split, n_folds=args.folds)
+    rows = run_probe(config, split=args.split)
     best = min(rows, key=lambda r: r["mean"])
     print(f"\nbest layer {best['layer']} (mean MAE {best['mean']:.1f} Hz); "
           f"wrote {config.runs_dir / 'probe'}")  # fmt: skip
@@ -194,19 +197,20 @@ def build_parser():
     p = sub.add_parser("train", help="train a head on cached HuBERT features (selected on val)")
     p.add_argument("--head", choices=["mlp", "cnn"], help="overrides train.head")
     p.add_argument("--layer", help="hidden state 0-12 or 'all'; overrides train.layer")
-    p.add_argument("--name", help="run folder name (default: <head>-L<layer>)")
+    p.add_argument("--seed", type=int, help="training seed; overrides seed in the config")
+    p.add_argument("--name", help="run name before the seed suffix (default: <head>-<layer>)")
     p.add_argument("--force", action="store_true", help="overwrite an existing run")
     p.set_defaults(func=_cmd_train)
 
     p = sub.add_parser("finetune", help="fine-tune HuBERT with LoRA (selected on val)")
     p.add_argument("--head", choices=["mlp", "cnn"], help="overrides train.head")
-    p.add_argument("--name", help="run folder name (default: lora-<head>)")
+    p.add_argument("--seed", type=int, help="training seed; overrides seed in the config")
+    p.add_argument("--name", help="run name before the seed suffix (default: lora-<head>)")
     p.add_argument("--force", action="store_true", help="overwrite an existing run")
     p.set_defaults(func=_cmd_finetune)
 
     p = sub.add_parser("probe", help="linear (ridge) probe of every frozen HuBERT layer")
     p.add_argument("--split", choices=["val", "test"], default="val")
-    p.add_argument("--folds", type=int, default=5, help="speaker folds for choosing the penalty")
     p.set_defaults(func=_cmd_probe)
 
     p = sub.add_parser("evaluate", help="score a trained run on val or test")
