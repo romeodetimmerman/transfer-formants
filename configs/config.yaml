@@ -18,17 +18,28 @@ features:
 
 train:                    # heads on frozen HuBERT features
   head: mlp               # mlp | cnn
-  layer: 0                # HuBERT hidden state 0-12, or "all"
+  layer: all              # learned weighted sum of all 13 hidden states, or one layer 0-12
   hidden_dim: 256
   dropout: 0.1
   cnn_layers: 4           # dilated conv blocks, cnn head only
   kernel_size: 3
   batch_size: 16          # utterances per batch
   lr: 1.0e-3
+  layer_lr: 1.0e-1        # learning rate of the layer weights (layer: all)
   weight_decay: 0.01
   max_epochs: 100
   patience: 10            # early stopping on val MAE
   loss_frames: speech     # speech: six phone classes only | all: also silence/closures
+
+finetune:                 # LoRA on HuBERT; head and layer mixing as in train
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.1
+  target_modules: [q_proj, v_proj]
+  adapter_lr: 1.0e-4
+  grad_accum: 8           # utterances per optimiser step
+  max_epochs: 30
+  patience: 5             # early stopping on val MAE
 
 runs_dir: runs            # predictions + metrics per model and split (git-ignored)
 references: references/vtr_tracking_mae.csv  # published results to compare against

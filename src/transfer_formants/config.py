@@ -34,17 +34,35 @@ class FeaturesConfig:
 @dataclass(frozen=True)
 class TrainConfig:
     head: str = "mlp"  # mlp | cnn
-    layer: int | str = 0  # hidden state 0-12, or "all" for a learned weighted sum
+    layer: int | str = "all"  # learned weighted sum of all hidden states, or one layer 0-12
     hidden_dim: int = 256
     dropout: float = 0.1
     cnn_layers: int = 4  # dilated conv blocks (cnn head)
     kernel_size: int = 3
     batch_size: int = 16  # utterances
     lr: float = 1e-3
+    layer_lr: float = 1e-1  # learning rate of the layer-mixing weights (layer: all)
     weight_decay: float = 0.01
     max_epochs: int = 100
     patience: int = 10  # early stopping on val mae
     loss_frames: str = "speech"  # speech | all
+
+
+@dataclass(frozen=True)
+class FinetuneConfig:
+    """
+    lora fine-tuning of the backbone; the head, layer mixing and their learning
+    rates come from TrainConfig so both conditions share the same input module
+    """
+
+    lora_r: int = 8
+    lora_alpha: int = 16
+    lora_dropout: float = 0.1
+    target_modules: tuple = ("q_proj", "v_proj")  # attention projections that get adapters
+    adapter_lr: float = 1e-4
+    grad_accum: int = 8  # utterances per optimiser step (one utterance per forward pass)
+    max_epochs: int = 30
+    patience: int = 5  # early stopping on val mae
 
 
 @dataclass(frozen=True)
@@ -54,6 +72,7 @@ class Config:
     model: ModelConfig
     features: FeaturesConfig
     train: TrainConfig
+    finetune: FinetuneConfig
     runs_dir: Path = Path("runs")  # predictions and metrics, one folder per model
     references: Path = Path("references/vtr_tracking_mae.csv")  # published results
     seed: int = 0
@@ -105,5 +124,6 @@ def load_config(path, root=None):
         "model": model,
         "features": features,
         "train": _build(TrainConfig, raw.pop("train", {}), "train"),
+        "finetune": _build(FinetuneConfig, raw.pop("finetune", {}), "finetune"),
     }
     return _build(Config, {**sections, **raw}, "top level")

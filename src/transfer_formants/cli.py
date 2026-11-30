@@ -95,17 +95,46 @@ def _cmd_train(args, config):
     return 0
 
 
+def _cmd_finetune(args, config):
+    """
+    lora fine-tuning of hubert with the same layer mixing and head as `train`
+    """
+    from .evaluation.metrics import format_table, load_references
+    from .training.finetune import finetune
+
+    try:
+        run_dir = finetune(config, head=args.head, name=args.name, force=args.force)
+    except FileExistsError as e:
+        print(f"error: {e}")
+        return 1
+    _print_metrics(run_dir, "val", format_table, load_references(config.references), None)
+    return 0
+
+
 def _cmd_evaluate(args, config):
     """
     score a trained run on val or test
     """
+    from pathlib import Path
+
+    import torch
+
     from .evaluation.metrics import format_table, load_references
-    from .training.trainer import evaluate_run
 
     run_dir = config.runs_dir / args.run if not args.run.startswith(("/", ".")) else args.run
     if args.split == "test":
         print("note: test is for the final evaluation only; use val for model selection\n")
-    evaluate_run(run_dir, config, args.split)
+    kind = torch.load(Path(run_dir) / "model.pt", map_location="cpu", weights_only=False).get(
+        "kind", "frozen"
+    )
+    if kind == "finetune":
+        from .training.finetune import evaluate_finetuned
+
+        evaluate_finetuned(run_dir, config, args.split)
+    else:
+        from .training.trainer import evaluate_run
+
+        evaluate_run(run_dir, config, args.split)
     refs = load_references(config.references)
     _print_metrics(run_dir, args.split, format_table, refs, args.compare)
     return 0
@@ -118,6 +147,21 @@ def _print_metrics(run_dir, split, format_table, refs, compare):
     results = json.loads((Path(run_dir) / f"metrics_{split}.json").read_text())
     title = f"{Path(run_dir).name} on {split} — MAE (Hz)"
     print("\n" + format_table(results, title, reference=refs.get(compare) if compare else None))
+
+
+def _cmd_probe(args, config):
+    """
+    ridge probe on every frozen layer, penalty chosen by speaker-grouped cv on train
+    """
+    from .analysis.probe import run_probe
+
+    if args.split == "test":
+        print("note: test is for the final evaluation only\n")
+    rows = run_probe(config, split=args.split, n_folds=args.folds)
+    best = min(rows, key=lambda r: r["mean"])
+    print(f"\nbest layer {best['layer']} (mean MAE {best['mean']:.1f} Hz); "
+          f"wrote {config.runs_dir / 'probe'}")  # fmt: skip
+    return 0
 
 
 ##########
@@ -153,6 +197,17 @@ def build_parser():
     p.add_argument("--name", help="run folder name (default: <head>-L<layer>)")
     p.add_argument("--force", action="store_true", help="overwrite an existing run")
     p.set_defaults(func=_cmd_train)
+
+    p = sub.add_parser("finetune", help="fine-tune HuBERT with LoRA (selected on val)")
+    p.add_argument("--head", choices=["mlp", "cnn"], help="overrides train.head")
+    p.add_argument("--name", help="run folder name (default: lora-<head>)")
+    p.add_argument("--force", action="store_true", help="overwrite an existing run")
+    p.set_defaults(func=_cmd_finetune)
+
+    p = sub.add_parser("probe", help="linear (ridge) probe of every frozen HuBERT layer")
+    p.add_argument("--split", choices=["val", "test"], default="val")
+    p.add_argument("--folds", type=int, default=5, help="speaker folds for choosing the penalty")
+    p.set_defaults(func=_cmd_probe)
 
     p = sub.add_parser("evaluate", help="score a trained run on val or test")
     p.add_argument("run", help="run name under runs_dir, or a path")
