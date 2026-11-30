@@ -207,6 +207,35 @@ def _print_metrics(run_dir, split, format_table, refs, compare):
     print("\n" + format_table(results, title, reference=refs.get(compare) if compare else None))
 
 
+def _cmd_praat(args, config):
+    """
+    praat burg baseline on one split; predictions and per-class mae are saved in <runs_dir>/praat/ like a model run
+    """
+    from .baselines.praat import run_praat
+    from .data.splits import read_split
+    from .evaluation.metrics import (
+        format_table,
+        load_references,
+        save_results,
+        score_predictions,
+    )
+    from .evaluation.predictions import save_predictions
+
+    if args.split == "test":
+        print("note: test is for the final evaluation only\n")
+    predictions = run_praat(read_split(config.splits.dir, args.split), config)
+    results = score_predictions(predictions, config.data.vtr_root, config.data.timit_root)
+    out = config.runs_dir / "praat"
+    save_predictions(predictions, out / f"predictions_{args.split}.npz")
+    save_results(results, out / f"metrics_{args.split}.json")
+
+    reference = load_references(config.references).get("praat")
+    title = f"praat (ceiling by speaker sex) on {args.split} — MAE (Hz); ref = published Praat"
+    print(format_table(results, title, reference=reference))
+    print(f"\nwrote {out}")
+    return 0
+
+
 def _cmd_probe(args, config):
     """
     ridge probe on every frozen layer, penalty chosen by speaker-grouped cv on train
@@ -263,6 +292,20 @@ def build_parser():
     p.add_argument("--name", help="run name before the seed suffix (default: lora-<head>)")
     p.add_argument("--force", action="store_true", help="overwrite an existing run")
     p.set_defaults(func=_cmd_finetune)
+
+    p = sub.add_parser("summarize", help="seed spread + speaker-bootstrap intervals for runs")
+    p.add_argument("names", nargs="*", default=[], help="run names, without the -s<seed> suffix")
+    p.add_argument("--split", choices=["val", "test"], default="val")
+    p.add_argument(
+        "--diff", nargs=2, action="append", metavar=("A", "B"),
+        help="paired difference A - B (repeatable)",
+    )  # fmt: skip
+    p.add_argument("--resamples", type=int, default=10000)
+    p.set_defaults(func=_cmd_summarize)
+
+    p = sub.add_parser("praat", help="run and score the Praat (Burg LPC) baseline on a split")
+    p.add_argument("--split", choices=["val", "test"], default="val")
+    p.set_defaults(func=_cmd_praat)
 
     p = sub.add_parser("probe", help="linear (ridge) probe of every frozen HuBERT layer")
     p.add_argument("--split", choices=["val", "test"], default="val")

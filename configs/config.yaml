@@ -46,6 +46,13 @@ probe:                    # linear probe of frozen layers
   folds: 5                # speaker folds for choosing the ridge penalty
   seed: 0                 # assignment of speakers to folds
 
+praat:                    # Burg LPC baseline, Praat's recommended settings
+  ceiling_female: 5500    # Hz, formant ceiling by speaker sex
+  ceiling_male: 5000
+  max_formants: 5
+  window: 0.025           # s
+  pre_emphasis: 50        # Hz
+
 runs_dir: runs            # predictions + metrics per model and split (git-ignored)
 references: references/vtr_tracking_mae.csv  # published results to compare against
 seed: 0                   # training randomness only (init, batch order, dropout); --seed overrides

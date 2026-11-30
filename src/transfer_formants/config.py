@@ -73,6 +73,19 @@ class FinetuneConfig:
 
 
 @dataclass(frozen=True)
+class PraatConfig:
+    """
+    praat burg baseline; formant ceiling chosen by speaker sex
+    """
+
+    ceiling_female: float = 5500.0  # hz
+    ceiling_male: float = 5000.0  # hz
+    max_formants: float = 5.0
+    window: float = 0.025  # seconds
+    pre_emphasis: float = 50.0  # hz
+
+
+@dataclass(frozen=True)
 class Config:
     data: DataConfig
     splits: SplitsConfig
@@ -81,6 +94,7 @@ class Config:
     train: TrainConfig
     finetune: FinetuneConfig
     probe: ProbeConfig
+    praat: PraatConfig
     runs_dir: Path = Path("runs")  # predictions and metrics, one folder per model
     references: Path = Path("references/vtr_tracking_mae.csv")  # published results
     seed: int = 0  # training randomness: initialisation, batch order, dropout
@@ -134,5 +148,6 @@ def load_config(path, root=None):
         "train": _build(TrainConfig, raw.pop("train", {}), "train"),
         "finetune": _build(FinetuneConfig, raw.pop("finetune", {}), "finetune"),
         "probe": _build(ProbeConfig, raw.pop("probe", {}), "probe"),
+        "praat": _build(PraatConfig, raw.pop("praat", {}), "praat"),
     }
     return _build(Config, {**sections, **raw}, "top level")
