@@ -20,6 +20,9 @@ transfer-formants = "transfer_formants.cli:main"
 
 [dependency-groups]
 dev = [
+    "ipykernel",
+    "matplotlib",
+    "pandas",
     "ruff",
 ]
 
