@@ -1,0 +1,40 @@
+# published VTR formant-tracking MAE (Hz) per broad phone class, VTR test set (192 utterances)
+# source: Shrem, Kreuk & Keshet (2022), arXiv:2206.11632, Table 1
+# the praat rows were reused from Dissen et al. (2019) with settings: Burg, 5.5 kHz ceiling, 30 ms window, pre-emphasis 50 Hz
+system,class,F1,F2,F3
+inter-labeler,vowels,55,69,84
+inter-labeler,semivowels,68,80,103
+inter-labeler,nasals,75,112,106
+inter-labeler,fricatives,91,113,125
+inter-labeler,affricates,89,118,135
+inter-labeler,stops,91,110,116
+praat,vowels,130,230,267
+praat,semivowels,136,295,334
+praat,nasals,219,409,381
+praat,fricatives,564,593,700
+praat,affricates,730,515,583
+praat,stops,258,270,351
+wavesurfer,vowels,70,94,154
+wavesurfer,semivowels,89,126,222
+wavesurfer,nasals,96,229,239
+wavesurfer,fricatives,209,263,439
+wavesurfer,affricates,292,407,390
+wavesurfer,stops,168,210,286
+msr,vowels,64,105,125
+msr,semivowels,83,122,154
+msr,nasals,67,120,112
+msr,fricatives,129,108,131
+msr,affricates,141,129,149
+msr,stops,130,113,119
+deepformants,vowels,54,81,112
+deepformants,semivowels,67,114,168
+deepformants,nasals,66,175,151
+deepformants,fricatives,131,135,159
+deepformants,affricates,164,162,189
+deepformants,stops,131,135,168
+shrem2022,vowels,57,75,95
+shrem2022,semivowels,67,90,130
+shrem2022,nasals,74,130,125
+shrem2022,fricatives,112,120,140
+shrem2022,affricates,140,138,145
+shrem2022,stops,117,124,130
