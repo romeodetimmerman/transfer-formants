@@ -1,0 +1,26 @@
+# published VTR tracking results under the vowel / diphthong / semivowel protocol (VTR test set, 192 utterances)
+# FEE = mean absolute error (Hz) over the frames of a category; categories as in Kadiri et al. (2025), Table 1
+# gowda2021: Gowda, Bollepalli, Kadiri & Alku (2021), IEEE Access 9, 151631-151640: Table 3 (per category, both sexes) and Table 4 (by sex)
+# kadiri2025: Kadiri, Huang, Hagedorn, Byrd, Alku & Narayanan (2025), IEEE OJSP 6, 222-230: Table 2 (pooled) and Table 3 (pooled, by sex)
+# the by-sex figures are taken to be pooled over vowels, diphthongs and semivowels (DeepFormants values agree between the two papers)
+system,source,category,speakers,F1,F2,F3
+karma,gowda2021,vowels,all,57.1,149.5,251.1
+karma,gowda2021,diphthongs,all,62.8,128.7,239.8
+karma,gowda2021,semivowels,all,76.1,154.8,258.3
+karma,gowda2021,pooled,all,61.9,145.8,250.3
+deepformants,gowda2021,vowels,all,81.5,112.9,135.4
+deepformants,gowda2021,diphthongs,all,84.8,112.2,132.9
+deepformants,gowda2021,semivowels,all,96.1,148.4,176.2
+deepformants,gowda2021,pooled,all,85.1,119.6,142.8
+deepformants,kadiri2025,pooled,male,76.3,96.9,115.5
+deepformants,kadiri2025,pooled,female,92.9,110.0,163.3
+praat,kadiri2025,pooled,all,88,268,340
+gowda2021-dnn-qcp-fbcov,gowda2021,vowels,all,57.1,105.2,136.2
+gowda2021-dnn-qcp-fbcov,gowda2021,diphthongs,all,61.9,109.4,119.5
+gowda2021-dnn-qcp-fbcov,gowda2021,semivowels,all,76.6,143.1,183.8
+gowda2021-dnn-qcp-fbcov,gowda2021,pooled,all,61.7,113.3,141.8
+gowda2021-dnn-qcp-fbcov,gowda2021,pooled,male,60,109,137
+gowda2021-dnn-qcp-fbcov,gowda2021,pooled,female,65,123,151
+kadiri2025-mfcc-dnn-qcp-fb,kadiri2025,pooled,all,59.6,90.3,106.9
+kadiri2025-mfcc-dnn-qcp-fb,kadiri2025,pooled,male,58.9,96.8,105.3
+kadiri2025-mfcc-dnn-qcp-fb,kadiri2025,pooled,female,61.0,99.4,110.0

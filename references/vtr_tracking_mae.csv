@@ -1,6 +1,9 @@
 # published VTR formant-tracking MAE (Hz) per broad phone class, VTR test set (192 utterances)
 # source: Shrem, Kreuk & Keshet (2022), arXiv:2206.11632, Table 1
 # the praat rows were reused from Dissen et al. (2019) with settings: Burg, 5.5 kHz ceiling, 30 ms window, pre-emphasis 50 Hz
+# inter-labeler, wavesurfer, praat, msr and deepformants originate from Dissen et al. (2019), JASA 145(2), Table X (identical values)
+# dissen2019-crnn: Dissen et al. (2019), Table X, spectrogram-based convolutional-recurrent network ('CNN' column)
+# dai2020, dai2020-tcn: Dai et al. (2020), arXiv:2005.10803, Table 2; 30 ms frames with targets averaged over three VTR frames
 system,class,F1,F2,F3
 inter-labeler,vowels,55,69,84
 inter-labeler,semivowels,68,80,103
@@ -38,3 +41,21 @@ shrem2022,nasals,74,130,125
 shrem2022,fricatives,112,120,140
 shrem2022,affricates,140,138,145
 shrem2022,stops,117,124,130
+dissen2019-crnn,vowels,53,72,108
+dissen2019-crnn,semivowels,68,111,160
+dissen2019-crnn,nasals,69,191,158
+dissen2019-crnn,fricatives,139,142,167
+dissen2019-crnn,affricates,174,173,195
+dissen2019-crnn,stops,123,135,170
+dai2020-tcn,vowels,52,58,86
+dai2020-tcn,semivowels,69,86,125
+dai2020-tcn,nasals,67,152,126
+dai2020-tcn,fricatives,142,122,138
+dai2020-tcn,affricates,168,140,174
+dai2020-tcn,stops,124,108,143
+dai2020,vowels,46,56,79
+dai2020,semivowels,60,72,108
+dai2020,nasals,60,133,108
+dai2020,fricatives,128,105,121
+dai2020,affricates,161,143,161
+dai2020,stops,111,98,121

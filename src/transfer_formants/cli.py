@@ -143,6 +143,50 @@ def _cmd_evaluate(args, config):
     return 0
 
 
+def _cmd_vds(args, config):
+    """
+    vowels / diphthongs / semivowels protocol of gowda et al. (2021) and
+    kadiri et al. (2025); seed means; writes <runs_dir>/vds_<split>.csv
+    """
+    import csv
+
+    from .data.splits import read_split
+    from .evaluation.bootstrap import find_runs
+    from .evaluation.predictions import load_predictions
+    from .evaluation.vds import FORMANTS, GROUPS, frames, mean_over_seeds, score
+
+    if args.split == "test":
+        print("note: test is for the final evaluation only\n")
+    ref = frames(read_split(config.splits.dir, args.split), config)
+
+    rows = []
+    head = f"{'configuration':<16}" + "".join(f"{c[:5]}/{w[:4]:<10}" for c, w in GROUPS)
+    print(f"{args.split}: FEE (= MAE, Hz) F1/F2/F3, seed means")
+    print(head)
+    for name in args.names:
+        runs = find_runs(config.runs_dir, name, args.split)
+        res = mean_over_seeds(
+            [score(load_predictions(r / f"predictions_{args.split}.npz"), ref) for r in runs]
+        )
+        cells = ["/".join(f"{x:.0f}" for x in res[g]["FEE"]) for g in GROUPS]
+        print(f"{name:<16}" + "".join(f"{c:<16}" for c in cells))
+        for (category, who), r in res.items():
+            for metric in ("FEE", "FDR"):
+                rows.append({
+                    "configuration": name, "seeds": len(runs), "category": category,
+                    "speakers": who, "metric": metric, "frames": r["n"],
+                    **{f: round(v, 2) for f, v in zip(FORMANTS, r[metric], strict=True)},
+                })  # fmt: skip
+
+    out = config.runs_dir / f"vds_{args.split}.csv"
+    with open(out, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"\nwrote {out} (FEE and FDR per category and speaker sex)")
+    return 0
+
+
 def _cmd_summarize(args, config):
     """
     seed mean ± sd and speaker-bootstrap intervals per configuration, plus paired differences; writes <runs_dir>/summary_<split>.csv
@@ -292,6 +336,13 @@ def build_parser():
     p.add_argument("--name", help="run name before the seed suffix (default: lora-<head>)")
     p.add_argument("--force", action="store_true", help="overwrite an existing run")
     p.set_defaults(func=_cmd_finetune)
+
+    p = sub.add_parser(
+        "vds", help="vowel / diphthong / semivowel evaluation of Kadiri et al. (2025)"
+    )
+    p.add_argument("names", nargs="+", help="run names, without the -s<seed> suffix")
+    p.add_argument("--split", choices=["val", "test"], default="val")
+    p.set_defaults(func=_cmd_vds)
 
     p = sub.add_parser("summarize", help="seed spread + speaker-bootstrap intervals for runs")
     p.add_argument("names", nargs="*", default=[], help="run names, without the -s<seed> suffix")
