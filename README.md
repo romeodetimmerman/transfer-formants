@@ -34,8 +34,6 @@ Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/):
     uv run transfer-formants praat --split test        # Praat baseline
     uv run transfer-formants probe --split test        # per-layer linear probes
 
-All model and hyperparameter choices were made on the validation split; the test split was used once for the final evaluation.
-
 ## Repository structure
 
 - `src/transfer_formants/`: data loading and alignment, models, training, evaluation, Praat baseline, probes
